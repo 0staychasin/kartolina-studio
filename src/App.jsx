@@ -53,7 +53,7 @@ export default function App() {
   }
   const shareCard = async () => {
     const payload = { v: 1, card: selected.id, theme: selected.theme, title: selected.title, line: selected.line, symbol: selected.symbol, to, from, message: finalMessage, animation, color, font }
-    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
     const link = window.location.origin + window.location.pathname + '#card=' + encoded
     const shareText = 'Ta kam përgatitur një kartolinë speciale 💌'
     if (navigator.share) {
@@ -73,7 +73,7 @@ export default function App() {
   let sharedCard = null
   try {
     if (sharedRaw) {
-      const base64 = sharedRaw.replace(/-/g,'+').replace(/_/g,'/')
+      const base64 = sharedRaw.replaceAll('-','+').replaceAll('_','/')
       sharedCard = JSON.parse(decodeURIComponent(escape(atob(base64))))
     }
   } catch { sharedCard = null }
