@@ -15,21 +15,6 @@ const decodeCard = (raw) => {
 }
 const shareText = 'Ta kam përgatitur një kartolinë speciale 💌'
 const shareMessage = (url) => shareText + String.fromCharCode(10) + url
-const shortenUrl = (longUrl) => new Promise((resolve, reject) => {
-  const callback = 'kartolinaShort_' + Date.now()
-  const script = document.createElement('script')
-  const cleanup = () => { delete window[callback]; script.remove() }
-  const timer = setTimeout(() => { cleanup(); reject(new Error('Short-link timeout')) }, 12000)
-  window[callback] = (result) => {
-    clearTimeout(timer); cleanup()
-    if (result?.shorturl) resolve(result.shorturl)
-    else reject(new Error(result?.errormessage || 'Short-link failed'))
-  }
-  script.onerror = () => { clearTimeout(timer); cleanup(); reject(new Error('Short-link service unavailable')) }
-  script.src = 'https://is.gd/create.php?format=json&callback=' + callback + '&url=' + encodeURIComponent(longUrl)
-  document.head.appendChild(script)
-})
-
 function Header() {
   const [open, setOpen] = useState(false)
   return <header className="topbar">
