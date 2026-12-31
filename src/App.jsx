@@ -58,32 +58,23 @@ function Editor({ selected, setSelected, category, setCategory }) {
     const payload = { v: 1, card: selected.id, theme: selected.theme, title: selected.title, line: selected.line, symbol: selected.symbol, to, from, message, animation, color, font }
     return window.location.origin + window.location.pathname + '#card=' + encodeCard(payload)
   }
-  const getShareLink = async () => {
-    try { return await shortenUrl(link()) }
-    catch { setNotice('Shkurtimi dështoi. Po përdoret linku i plotë.'); return link() }
-  }
-  const whatsapp = async () => {
-    const shortLink = await getShareLink()
-    window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(shortLink)), '_blank', 'noopener,noreferrer')
-  }
+  const whatsapp = () => window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(link())), '_blank', 'noopener,noreferrer')
   const share = async () => {
-    const shortLink = await getShareLink()
     if (!navigator.share) {
-      window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(shortLink)), '_blank', 'noopener,noreferrer')
+      whatsapp()
       return
     }
     try {
-      await navigator.share({ title: 'Kartolinë për ty', text: shareMessage(shortLink) })
+      await navigator.share({ title: 'Kartolinë për ty', text: shareMessage(link()) })
       setNotice('Kartolina u nda!')
     } catch (error) {
-      if (error?.name !== 'AbortError') window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(shortLink)), '_blank', 'noopener,noreferrer')
+      if (error?.name !== 'AbortError') whatsapp()
     }
   }
   const copy = async () => {
     try {
-      const shortLink = await getShareLink()
-      await navigator.clipboard.writeText(shortLink)
-      setNotice('Linku i shkurtër u kopjua!')
+      await navigator.clipboard.writeText(link())
+      setNotice('Linku u kopjua!')
     } catch { setNotice('Kopjimi nuk u lejua. Përdor “Ndaje linkun”.') }
   }
   const download = () => {
