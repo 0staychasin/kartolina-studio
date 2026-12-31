@@ -11,8 +11,8 @@ const cards = [
   { id: 5, category: 'Urime', title: 'Për suksesin tënd', tag: 'E veçantë', theme: 'blue', symbol: '✧', line: 'E meritove çdo sukses' },
   { id: 6, category: 'Dashuri', title: 'Gjithmonë pranë teje', tag: 'Romantike', theme: 'wine', symbol: '♥', line: 'Për ty, me gjithë dashurinë' },
   { id: 7, category: 'Dashuri', title: 'Letër dashurie', tag: 'Falas për të gjithë', theme: 'midnight', symbol: '♡', line: 'Për dashurinë që s’ka fund' },
-  { id: 8, category: 'Urime', title: 'Arti i festimit', tag: 'PREMIUM · €2.49', theme: 'gold', symbol: '✧', line: 'Sot është dita jote', premium: true },
-  { id: 9, category: 'Dasma', title: 'Përgjithmonë bashkë', tag: 'PREMIUM · €2.49', theme: 'pearl', symbol: '∞', line: 'Dy shpirtra, një histori', premium: true },
+  { id: 8, category: 'Urime', title: 'Arti i festimit', tag: 'Falas për të gjithë', theme: 'gold', symbol: '✧', line: 'Sot është dita jote' },
+  { id: 9, category: 'Dasma', title: 'Përgjithmonë bashkë', tag: 'Falas për të gjithë', theme: 'pearl', symbol: '∞', line: 'Dy shpirtra, një histori' },
 ]
 const presets = ['Gëzuar 2027! Paç shëndet, dashuri dhe suksese!', 'Qoftë ky vit plot dritë e mundësi të reja.', 'Faleminderit që ishe pjesë e vitit tim.', 'Me shumë dashuri dhe urimet më të mira!']
 
@@ -53,7 +53,7 @@ export default function App() {
   }
   const shareCard = async () => {
     const payload = { v: 1, card: selected.id, theme: selected.theme, title: selected.title, line: selected.line, symbol: selected.symbol, to, from, message: finalMessage, animation, color, font }
-    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
     const link = window.location.origin + window.location.pathname + '#card=' + encoded
     const shareText = 'Ta kam përgatitur një kartolinë speciale 💌'
     if (navigator.share) {
