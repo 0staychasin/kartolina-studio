@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import CardArtwork from './Card.jsx'
 import Opening from './Opening.jsx'
-import { cards, categories, presets, colorOptions, fontOptions, animationOptions } from './data.js'
+import { cards, categories, presets } from './data.js'
 import './App.css'
 
 const encodeCard = (payload) => btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
@@ -23,14 +23,6 @@ function Header() {
       <a className="btn small" href="#krijo">Krijo kartolinë</a>
     </nav>
   </header>
-}
-
-function Options({ label, options, value, onChange }) {
-  return <fieldset><legend>{label}</legend><div className="chips">
-    {options.map(([id, name, swatch]) => <button type="button" key={id} className="chip" aria-pressed={value === id} onClick={() => onChange(id)}>
-      {swatch && <i style={{ background: swatch }} />}{name}
-    </button>)}
-  </div></fieldset>
 }
 
 function Editor({ selected, setSelected, category, setCategory }) {
@@ -80,7 +72,7 @@ function Editor({ selected, setSelected, category, setCategory }) {
 
   return <main className="editor">
     <ol className="stepper">
-      {['Dizajni dhe teksti', 'Stili', 'Dërgo'].map((name, i) => <li key={name}>
+      {['Dizajni dhe teksti', 'Dërgo'].map((name, i) => <li key={name}>
         <button onClick={() => goTo(i + 1)} aria-current={step === i + 1 ? 'step' : undefined}><b>{i + 1}</b>{name}</button>
       </li>)}
     </ol>
@@ -102,23 +94,16 @@ function Editor({ selected, setSelected, category, setCategory }) {
           <details><summary>Mesazhe të gatshme</summary>
             <div className="presets">{presets.map(p => <button key={p} onClick={() => set('message')(p)}>{p}</button>)}</div>
           </details>
-          <button className="btn" onClick={() => goTo(2)}>Vazhdo te stili</button>
+          <button className="btn" onClick={() => goTo(2)}>Vazhdo te dërgimi</button>
         </>}
         {step === 2 && <>
-          <Options label="Ngjyra" options={colorOptions} value={form.color} onChange={set('color')} />
-          <Options label="Shkronjat" options={fontOptions} value={form.font} onChange={set('font')} />
-          <Options label="Animacioni" options={animationOptions} value={form.animation} onChange={set('animation')} />
-          <button className="btn" onClick={() => goTo(3)}>Vazhdo te dërgimi</button>
-          <button className="link-btn" onClick={() => goTo(1)}>Kthehu</button>
-        </>}
-        {step === 3 && <>
           <h2>Gati për ta dërguar</h2>
           <p>Marrësi e hap linkun dhe i del zarfi me animacion.</p>
           <button className="btn" onClick={share}>Ndaje linkun</button>
           <button className="btn outline" onClick={whatsapp}>Dërgo me WhatsApp</button>
           <button className="btn outline" onClick={copy}>Kopjo linkun</button>
           <button className="btn outline" onClick={download}>Shkarko si SVG</button>
-          <button className="link-btn" onClick={() => goTo(2)}>Kthehu</button>
+          <button className="link-btn" onClick={() => goTo(1)}>Kthehu</button>
         </>}
         <p className="notice" role="status">{notice}</p>
       </div>
