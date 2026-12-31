@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 import CardArtwork from './Card.jsx'
 import Opening from './Opening.jsx'
 import { cards, categories, presets } from './data.js'
 import './App.css'
 
-const encodeCard = (payload) => btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
+const encodeCard = (payload) => 'z' + compressToEncodedURIComponent(JSON.stringify(payload))
 const decodeCard = (raw) => {
   try {
+    if (raw.startsWith('z')) return JSON.parse(decompressFromEncodedURIComponent(raw.slice(1)))
+    // Backward compatibility for links created before compressed URLs.
     return JSON.parse(decodeURIComponent(escape(atob(raw.replaceAll('-', '+').replaceAll('_', '/')))))
   } catch { return null }
 }
 const shareText = 'Ta kam përgatitur një kartolinë speciale 💌'
+const shareMessage = (url) => shareText + String.fromCharCode(10) + url
 
 function Header() {
   const [open, setOpen] = useState(false)
@@ -40,11 +44,11 @@ function Editor({ selected, setSelected, category, setCategory }) {
     const payload = { v: 1, card: selected.id, theme: selected.theme, title: selected.title, line: selected.line, symbol: selected.symbol, to, from, message, animation, color, font }
     return window.location.origin + window.location.pathname + '#card=' + encodeCard(payload)
   }
-  const whatsapp = () => window.open('https://wa.me/?text=' + encodeURIComponent(shareText + '\n' + link()), '_blank', 'noopener,noreferrer')
+  const whatsapp = () => window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(link())), '_blank', 'noopener,noreferrer')
   const share = async () => {
     if (!navigator.share) return whatsapp()
     try {
-      await navigator.share({ title: 'Kartolinë për ty', text: shareText, url: link() })
+      await navigator.share({ title: 'Kartolinë për ty', text: shareMessage(link()) })
       setNotice('Kartolina u nda!')
     } catch (error) {
       if (error?.name !== 'AbortError') whatsapp()
