@@ -200,7 +200,7 @@ export default function App() {
       : <Home choose={choose} />}
     <footer>
       <a className="brand" href="#">Kartolina <em>Studio</em></a>
-      <span><a href="#krijo">Krijo kartolinë</a> · © 2027</span>
+      <span><a href="#krijo">Krijo kartolinë</a> · © 2027</span><small className="made-by">Made with care by <strong>Lanti</strong> ✦</small>
     </footer>
   </>
 }

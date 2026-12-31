@@ -93,3 +93,5 @@ section{padding-block:44px}
 .stepper button{font-size:12px;gap:5px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.made-by { display: block; margin-top: 8px; color: #7b8494; font-size: 11px; letter-spacing: .04em; } .made-by strong { color: #315b9a; font-weight: 600; }
