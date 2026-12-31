@@ -15,6 +15,20 @@ const decodeCard = (raw) => {
 }
 const shareText = 'Ta kam përgatitur një kartolinë speciale 💌'
 const shareMessage = (url) => shareText + String.fromCharCode(10) + url
+const shortenUrl = (longUrl) => new Promise((resolve, reject) => {
+  const callback = 'kartolinaShort_' + Date.now()
+  const script = document.createElement('script')
+  const cleanup = () => { delete window[callback]; script.remove() }
+  const timer = setTimeout(() => { cleanup(); reject(new Error('Short-link timeout')) }, 12000)
+  window[callback] = (result) => {
+    clearTimeout(timer); cleanup()
+    if (result?.shorturl) resolve(result.shorturl)
+    else reject(new Error(result?.errormessage || 'Short-link failed'))
+  }
+  script.onerror = () => { clearTimeout(timer); cleanup(); reject(new Error('Short-link service unavailable')) }
+  script.src = 'https://is.gd/create.php?format=json&callback=' + callback + '&url=' + encodeURIComponent(longUrl)
+  document.head.appendChild(script)
+})
 
 function Header() {
   const [open, setOpen] = useState(false)
@@ -44,20 +58,32 @@ function Editor({ selected, setSelected, category, setCategory }) {
     const payload = { v: 1, card: selected.id, theme: selected.theme, title: selected.title, line: selected.line, symbol: selected.symbol, to, from, message, animation, color, font }
     return window.location.origin + window.location.pathname + '#card=' + encodeCard(payload)
   }
-  const whatsapp = () => window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(link())), '_blank', 'noopener,noreferrer')
+  const getShareLink = async () => {
+    try { return await shortenUrl(link()) }
+    catch { setNotice('Shkurtimi dështoi. Po përdoret linku i plotë.'); return link() }
+  }
+  const whatsapp = async () => {
+    const shortLink = await getShareLink()
+    window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(shortLink)), '_blank', 'noopener,noreferrer')
+  }
   const share = async () => {
-    if (!navigator.share) return whatsapp()
+    const shortLink = await getShareLink()
+    if (!navigator.share) {
+      window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(shortLink)), '_blank', 'noopener,noreferrer')
+      return
+    }
     try {
-      await navigator.share({ title: 'Kartolinë për ty', text: shareMessage(link()) })
+      await navigator.share({ title: 'Kartolinë për ty', text: shareMessage(shortLink) })
       setNotice('Kartolina u nda!')
     } catch (error) {
-      if (error?.name !== 'AbortError') whatsapp()
+      if (error?.name !== 'AbortError') window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage(shortLink)), '_blank', 'noopener,noreferrer')
     }
   }
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(link())
-      setNotice('Linku u kopjua.')
+      const shortLink = await getShareLink()
+      await navigator.clipboard.writeText(shortLink)
+      setNotice('Linku i shkurtër u kopjua!')
     } catch { setNotice('Kopjimi nuk u lejua. Përdor “Ndaje linkun”.') }
   }
   const download = () => {
