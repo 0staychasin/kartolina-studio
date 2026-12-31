@@ -59,3 +59,5 @@
 
 .reveal .artwork.artwork .art-copy strong{font-size:34px}.reveal .artwork.artwork.len-long .art-copy strong{font-size:28px}.reveal .artwork.artwork.len-xl .art-copy strong{font-size:21px}
 .stage-opening h1,.stage-opening .intro-kicker{opacity:.15;transition:opacity .5s}
+
+.opening-credit { margin: 28px auto 18px; color: rgba(245,220,170,.65); font-size: 11px; letter-spacing: .12em; text-align: center; } .opening-credit strong { color: #f1d49a; font-weight: 600; }

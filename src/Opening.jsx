@@ -33,12 +33,14 @@ export default function Opening({ card, data }) {
         <span className="env-seal">K</span>
       </button>
       <p className="intro-hint">{stage === 'closed' ? 'Prek zarfin për ta hapur' : 'Po hapet…'}</p>
+      <div className="opening-credit">Made by <strong>Lanti</strong> ✦</div>
     </section> : <section className="reveal">
       <div className="reveal-card">
         <CardArtwork card={card} to={data.to} from={data.from} message={data.message || data.title} animation={data.animation || 'sparkle'} color={data.color || 'original'} font={data.font || 'serif'} />
       </div>
       <a className="reveal-cta" href={window.location.origin + window.location.pathname}>Krijo kartolinën tënde →</a>
       <button className="replay" onClick={() => setStage('closed')}>Shihe hapjen përsëri</button>
+      <div className="opening-credit">Made by <strong>Lanti</strong> ✦</div>
     </section>}
   </main>
 }
